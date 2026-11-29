@@ -1,0 +1,32 @@
+# Raw sequencing data
+data/raw/
+data/processed/
+reference/
+
+# Large bioinformatics files
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.bai
+*.cram
+*.crai
+*.vcf.gz
+
+# Temporary files
+*.tmp
+*.log
+work/
+.nextflow/
+.nextflow.log*
+
+# Generated results
+results/
+
+# Python
+__pycache__/
+*.pyc
+
+# System files
+.DS_Store
