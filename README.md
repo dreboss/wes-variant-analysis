@@ -1,48 +1,184 @@
-# wes-variant-analysis
-Hands-on whole exome sequencing (WES) bioinformatics project covering NGS quality control, read alignment, SNV and indel detection, and variant annotation
-
 # Whole Exome Sequencing (WES) Variant Analysis
 
-# 1. Project Overview
+A reproducible bioinformatics project demonstrating quality control, reference alignment, variant calling, variant filtering, functional annotation and preliminary variant prioritisation using human sequencing data.
 
-This project aims to develop a reproducible bioinformatics
-pipeline for analysing Whole Exome Sequencing (WES) data.
+## 1. Project Overview
 
-# 2. Project Objectives
+This project implements a hands-on Whole Exome Sequencing (WES) analysis workflow using paired-end sequencing data.
 
-- Perform quality control of raw sequencing reads.
-- Align reads to the human reference genome (GRCh38).
-- Process and assess aligned sequencing reads.
-- Detect single nucleotide variants (SNVs).
-- Identify insertions and deletions (indels).
-- Annotate detected genetic variants.
-- Interpret genomic findings.
+The analysis covers raw read quality assessment, adapter and quality trimming, reference genome alignment, BAM processing, SNV and indel detection, variant normalisation, functional annotation and visual inspection of selected variant candidates.
 
-# 3. Bioinformatics Tools
+A comparative alignment analysis was also performed using GRCh38 primary assembly and an hg19 chromosome 8 reference.
 
-- FastQC
-- MultiQC
-- BWA-MEM2
-- SAMtools
-- GATK
-- BCFtools
-- Ensembl VEP
-- Nextflow
+## 2. Project Objectives
 
-# 4. Analysis Workflow
+- Assess raw sequencing quality using FastQC and MultiQC.
+- Perform adapter trimming and quality filtering using fastp.
+- Align paired-end reads to human reference sequences using BWA-MEM.
+- Process and assess BAM files using SAMtools.
+- Mark PCR/optical duplicate candidates.
+- Evaluate alignment quality and target-region coverage.
+- Detect SNVs and indels using BCFtools.
+- Normalise and filter variant calls.
+- Annotate variants using Ensembl Variant Effect Predictor (VEP).
+- Prioritise selected variants using annotation and read-level evidence.
+- Inspect selected candidates using Integrative Genomics Viewer (IGV).
 
-FASTQ → Quality Control → Read Alignment →
-BAM Processing → Variant Calling → Variant Annotation
+## 3. Analysis Workflow
 
-# 5. Project Structure
+```text
+Raw FASTQ files
+      |
+      v
+Raw Read Quality Control
+(FastQC / MultiQC)
+      |
+      v
+Read Trimming and Filtering
+(fastp)
+      |
+      v
+Post-trimming Quality Control
+(FastQC / MultiQC)
+      |
+      v
+Reference Genome Alignment
+(BWA-MEM)
+      |
+      v
+BAM Processing and Assessment
+(SAMtools)
+      |
+      v
+Duplicate Marking
+      |
+      v
+Variant Calling
+(BCFtools)
+      |
+      v
+Variant Normalisation and Filtering
+      |
+      v
+Functional Annotation
+(Ensembl VEP)
+      |
+      v
+Variant Prioritisation and Inspection
+(IGV)
+```
 
-- data/: Sequencing datasets
-- reference/: Reference genome files
-- scripts/: Analysis scripts
-- workflow/: Automated workflows
-- results/: Analysis outputs
-- docs/: Documentation and reports
+## 4. Reference Genome Comparison
 
-# 6. Project Status
+Two reference configurations were investigated:
 
-Currently setting up the bioinformatics environment.
+**Experiment A: GRCh38**
+- GRCh38.p14 primary assembly.
+- Primary chromosomes 1–22, X, Y and mitochondrial DNA.
+- Alignment performed using BWA-MEM.
+
+**Experiment B: hg19 chromosome 8**
+- hg19 chromosome 8 reference.
+- Used for the chromosome 8-focused variant analysis.
+- Variant annotation performed against the GRCh37 Ensembl VEP cache.
+
+The same trimmed paired-end sequencing reads were used for both experiments.
+
+## 5. Tools and Technologies
+
+| Tool | Purpose |
+|---|---|
+| FastQC | Read quality assessment |
+| MultiQC | QC report aggregation |
+| fastp | Adapter trimming and quality filtering |
+| BWA-MEM | Sequence alignment |
+| SAMtools | BAM processing and statistics |
+| BEDTools | Target-region coverage analysis |
+| BCFtools | Variant calling and filtering |
+| Ensembl VEP | Functional variant annotation |
+| IGV | Visual alignment and variant inspection |
+| Python | Analysis scripting |
+| Linux / Bash | Workflow execution |
+| Conda | Environment management |
+
+## 6. Repository Structure
+
+```text
+wes-variant-analysis/
+├── data/
+│   ├── raw/
+│   └── processed/
+├── reference/
+│   ├── GRCh38/
+│   └── hg19_chr8/
+├── results/
+│   ├── qc/
+│   ├── alignment/
+│   ├── alignment_hg19/
+│   └── variants/
+├── scripts/
+├── workflow/
+├── docs/
+│   ├── workflow.md
+│   ├── results_summary.md
+│   └── variant_annotation_report.md
+├── README.md
+└── LICENSE
+```
+
+## 7. Key Results
+
+### Read Quality Control
+- Paired-end FASTQ data processed using fastp.
+- Approximately 89.77% of read pairs retained after trimming and filtering.
+- Post-trimming read quality improved.
+
+### Alignment
+- High mapping rates obtained in both reference configurations.
+- Approximately 99.98% primary read mapping in the hg19 chromosome 8 experiment.
+- Duplicate marking and alignment statistics were assessed.
+
+### Coverage
+- Target-region coverage assessed using BEDTools and SAMtools.
+- Approximately 92.98% of target bases achieved at least 10× coverage in the hg19 chromosome 8 analysis.
+
+### Variant Analysis
+- SNVs and indels identified using BCFtools.
+- Variants normalised and provisionally filtered.
+- 1,989 records retained in the provisional filtered callset.
+
+### Functional Annotation
+- Ensembl VEP 116.3 used with the GRCh37 cache.
+- 12,820 transcript-level annotation rows generated.
+- 23 HIGH-impact transcript annotations corresponding to 16 unique genomic positions identified.
+- Selected candidates inspected visually using IGV.
+
+Detailed results are available in the `docs/` directory.
+
+## 8. Reproducibility
+
+The project uses separate Conda environments for WES processing and VEP annotation.
+
+Key software versions and workflow details are documented in the project reports.
+
+Reference genome files and analysis outputs are organised separately to support reproducibility.
+
+## 9. Limitations
+
+- The sequencing dataset is chromosome 8-enriched and should not be interpreted as a representative whole-exome sample.
+- The two reference configurations differ in genomic scope and are not directly equivalent alignment benchmarks.
+- Variant calls and annotations are provisional research outputs.
+- Predicted functional consequences do not establish clinical pathogenicity.
+- Selected candidate variants require further validation.
+
+## 10. Project Status
+
+**Completed:** Initial end-to-end analysis, reference comparison, variant calling, functional annotation and preliminary IGV inspection.
+
+**Ongoing opportunities:** Workflow automation, expanded variant quality assessment, population-frequency annotation, improved reproducibility and further candidate validation.
+
+## 11. Author
+
+Bioinformatics | Genomics | Computational Biology
+
+GitHub: https://github.com/dreboss/wes-variant-analysis
