@@ -30,3 +30,13 @@ __pycache__/
 
 # System files
 .DS_Store
+
+# Additional generated bioinformatics files
+*.sam
+*.vcf
+*.bcf
+*.csi
+*.tbi
+
+# Windows metadata
+*:Zone.Identifier
