@@ -14,6 +14,9 @@ experiments.
 - Alignment processing: SAMtools.
 - Duplicate marking: SAMtools markdup.
 - Coverage analysis: BEDTools and SAMtools.
+- Variant calling and normalization: BCFtools 1.25.
+- Variant annotation: Ensembl VEP 116.3.
+- Variant inspection: IGV.
 
 **Dataset limitation:** The training reads are enriched for chromosome 8.
 These results should not be interpreted as representative of a complete
@@ -119,13 +122,101 @@ A valid target-level comparison requires the hg19 target BED intervals
 to be converted to GRCh38 coordinates before calculating coverage
 against the GRCh38 BAM.
 
-## 5. Next Steps
+## 5. Variant Calling and Annotation
 
-1. Convert the hg19 Nextera target BED to GRCh38 coordinates using
-   an appropriate chain file.
-2. Calculate GRCh38 target coverage using the converted BED.
-3. Compare target coverage at 10x, 20x and 30x.
-4. Analyse the padded target regions.
-5. Perform variant calling and variant annotation.
-6. Document the workflow and results for reproducibility.
+Variant calling was performed on the hg19 chromosome 8 alignment using BCFtools 1.25.
 
+The initial callset was normalized against the hg19 chromosome 8 reference. Multiallelic variants were split into individual records while retaining allele-depth sums. Quality filtering used:
+
+- Variant quality (QUAL) >= 30.
+- Sample read depth (FORMAT/DP) >= 10.
+
+### 5.1 Variant Calling Results
+
+| Metric | Result |
+|---|---:|
+| Filtered variant records | 1,989 |
+| SNPs | 1,773 |
+| Indels | 216 |
+| Transitions | 1,238 |
+| Transversions | 535 |
+| Ti/Tv ratio | 2.31 |
+
+The final filtered callset contained 1,989 records, with no multiallelic records remaining after normalization and splitting.
+
+### 5.2 Variant Effect Annotation
+
+Ensembl VEP version 116.3 was used with the offline GRCh37 cache (GRCh37.p13).
+
+| Metric | Result |
+|---|---:|
+| Input variants processed | 1,989 |
+| Variants filtered out by VEP | 0 |
+| Overlapped genes | 683 |
+| Overlapped transcripts | 3,438 |
+| Transcript annotation rows | 12,820 |
+| HIGH-impact transcript rows | 23 |
+| Unique HIGH-impact variant positions | 16 |
+
+### 5.3 Most Severe Consequences
+
+| Consequence | Count |
+|---|---:|
+| Missense | 326 |
+| Synonymous | 320 |
+| 3' UTR | 941 |
+| 5' UTR | 143 |
+| Stop gained | 6 |
+| Frameshift | 3 |
+| Stop lost | 3 |
+| Splice acceptor | 2 |
+| Splice donor | 1 |
+| Start lost | 1 |
+
+These counts represent the most severe consequence assigned to each input variant, not all transcript-level annotations.
+
+### 5.4 High-impact Variant Review
+
+The 23 HIGH-impact transcript annotation rows corresponded to 16 unique genomic positions.
+
+Selected positions were inspected using IGV to assess read-level support. This was a preliminary visual review and does not constitute independent validation.
+
+VEP consequence severity is a computational prediction and should not be interpreted as evidence that a variant is clinically pathogenic.
+
+Important output files:
+
+- `results/variants/hg19_chr8/proband.vcf.gz`
+- `results/variants/hg19_chr8/proband.normalized.keepsum.qc.vcf.gz`
+- `results/variants/hg19_chr8/proband.vep_annotated.txt`
+- `results/variants/hg19_chr8/high_impact_consolidated.tsv`
+
+## 6. Project Status and Next Steps
+
+### Completed
+
+1. Raw and trimmed FASTQ quality assessment.
+2. Read trimming and adapter detection.
+3. GRCh38 and hg19 chromosome 8 reference preparation.
+4. Alignment against both reference configurations.
+5. BAM sorting, duplicate marking and alignment assessment.
+6. hg19 Nextera target-region coverage assessment.
+7. Variant calling, normalization and quality filtering.
+8. Variant consequence annotation using Ensembl VEP.
+9. Preliminary IGV inspection of selected high-impact variant positions.
+10. Workflow and results documentation.
+
+### Remaining Work
+
+1. Convert hg19 Nextera target BED coordinates to GRCh38 using an appropriate chain file.
+2. Calculate GRCh38 target coverage.
+3. Compare target coverage between the two reference configurations.
+4. Analyse padded target regions.
+5. Complete final interpretation, limitations and reproducibility review.
+
+### Important Limitations
+
+The dataset is chromosome 8-enriched and is not representative of a complete human WES dataset. The hg19 experiment uses a chromosome 8-only reference, so cross-chromosome alignment comparisons are limited.
+
+A direct target-level comparison requires coordinate conversion of the hg19 BED intervals before calculating GRCh38 coverage.
+
+Variant calls and VEP consequence annotations are computational results requiring further validation. They should not be used for clinical interpretation.

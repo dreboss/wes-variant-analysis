@@ -111,29 +111,50 @@ data/processed/proband_R1.trimmed.fq.gz \
 data/processed/proband_R2.trimmed.fq.gz \
 > results/alignment_hg19/proband.sam
 ```
-
 ## 7. BAM Processing
 
-Both experiments used the following processing sequence:
+Both reference experiments followed the same BAM processing workflow:
 
-1.  Coordinate sorting with `samtools sort`.
-2.  BAM indexing with `samtools index`.
-3.  Name sorting with `samtools sort -n`.
-4.  Mate correction with `samtools fixmate -m`.
-5.  Coordinate sorting after mate correction.
-6.  Duplicate marking with `samtools markdup`.
+1. Coordinate sorting.
+2. BAM indexing.
+3. Name sorting.
+4. Mate information correction using `samtools fixmate`.
+5. Coordinate sorting after mate correction.
+6. Duplicate marking using `samtools markdup`.
+7. Indexing the final BAM.
+
+### Experiment A: GRCh38
+
+```bash
+# Coordinate sort
+samtools sort -@ 4 -o results/alignment/proband.sorted.bam results/alignment/proband.sam
+
+# Index
+samtools index results/alignment/proband.sorted.bam
+
+# Name sort
+samtools sort -n -@ 4 -o results/alignment/proband.namesort.bam results/alignment/proband.sorted.bam
+
+# Fix mate information
+samtools fixmate -m results/alignment/proband.namesort.bam results/alignment/proband.fixmate.bam
+
+# Coordinate sort
+samtools sort -@ 4 -o results/alignment/proband.fixmate.sorted.bam results/alignment/proband.fixmate.bam
+
+# Mark duplicates
+samtools markdup -@ 4 -s results/alignment/proband.fixmate.sorted.bam results/alignment/proband.markdup.bam
+
+# Index final BAM
+samtools index results/alignment/proband.markdup.bam
+```
 
 ### Experiment B: hg19 chromosome 8
 
 ```bash
 # Coordinate sort
-```
-```bash 
-# Coordinate sort
-```
 samtools sort -@ 4 -o results/alignment_hg19/proband.sorted.bam results/alignment_hg19/proband.sam
 
-# Index BAM
+# Index
 samtools index results/alignment_hg19/proband.sorted.bam
 
 # Name sort
@@ -142,7 +163,7 @@ samtools sort -n -@ 4 -o results/alignment_hg19/proband.namesort.bam results/ali
 # Fix mate information
 samtools fixmate -m results/alignment_hg19/proband.namesort.bam results/alignment_hg19/proband.fixmate.bam
 
-# Coordinate sort again
+# Coordinate sort
 samtools sort -@ 4 -o results/alignment_hg19/proband.fixmate.sorted.bam results/alignment_hg19/proband.fixmate.bam
 
 # Mark duplicates
@@ -150,8 +171,9 @@ samtools markdup -@ 4 -s results/alignment_hg19/proband.fixmate.sorted.bam resul
 
 # Index final BAM
 samtools index results/alignment_hg19/proband.markdup.bam
- 
+
 ```
+
 ## 8. Alignment Assessment
 
 ### Experiment A: GRCh38
