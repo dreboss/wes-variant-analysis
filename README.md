@@ -182,3 +182,18 @@ Reference genome files and analysis outputs are organised separately to support 
 Bioinformatics | Genomics | Computational Biology
 
 GitHub: https://github.com/dreboss/wes-variant-analysis
+
+## 12. Verified Project Status
+
+The WES workflow completed its initial quality-control, reference alignment, BAM processing, variant calling and quality-based filtering stages.
+
+Key GRCh38 results:
+- 5,858 raw variants identified.
+- 5,127 SNPs and 731 indels.
+- 4,678 variants retained after DP ≥10 and GQ ≥30 filtering.
+- Filtered Ti/Tv ratio: 2.21.
+- Target coverage: 92.97% at ≥10×, 88.93% at ≥20× and 83.95% at ≥30×.
+
+**Functional annotation limitation:** Ensembl VEP was explored, but its annotation results were not fully verified. No confirmed transcript-level functional consequences or clinical interpretations are claimed.
+
+The dataset is chromosome 8-enriched and is not representative of a complete clinical WES dataset. All findings are research outputs, not clinically validated results.
